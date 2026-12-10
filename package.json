@@ -134,7 +134,7 @@
     "@earendil-works/pi-ai": "1.6.0",
     "@earendil-works/pi-codemode": "1.6.0",
     "@earendil-works/pi-durable": "1.6.0",
-    "@earendil-works/pi-mcp": "1.6.0",
+    "@earendil-works/pi-mcp": "1.9.0",
     "@earendil-works/pi-schema": "1.6.0",
     "@excalidraw/excalidraw": "0.18.1",
     "@json-render/core": "0.21.4",
