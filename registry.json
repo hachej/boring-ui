@@ -496,7 +496,7 @@
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content li > p": {
           "margin": "0.2rem 0"
         },
-        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content :is(ul, ol)": {
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ul, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ol": {
           "margin": "0.5rem 0 0.9rem"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .tableWrapper": {
@@ -513,13 +513,13 @@
           "font-size": "var(--text-xs)",
           "line-height": "var(--leading-normal)"
         },
-        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content :is(th, td)": {
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td": {
           "padding": "0.55rem 0.8rem",
           "vertical-align": "top",
           "text-align": "start",
           "overflow-wrap": "anywhere"
         },
-        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content :is(th, td):first-child": {
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th:first-child, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td:first-child": {
           "white-space": "nowrap",
           "width": "1%",
           "padding-inline-end": "1.25rem",
@@ -534,7 +534,7 @@
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content tbody tr + tr > td": {
           "border-top": "var(--default-border-width) solid var(--border)"
         },
-        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content :is(th, td) > p": {
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th > p, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td > p": {
           "margin": "0"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .selectedCell": {
@@ -2488,12 +2488,9 @@
           ".app-shell [data-parent-active=\"true\"] > svg": {
             "color": "var(--sidebar-foreground)"
           },
-          ".app-shell [data-testid=\"tabbar\"]": {
-            "padding-top": "0.25rem",
-            "padding-bottom": "max(0.5rem, env(safe-area-inset-bottom))"
-          },
           ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"]": {
-            "color": "var(--muted-foreground)"
+            "color": "var(--muted-foreground)",
+            "padding-block": "0.375rem"
           },
           ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"] > svg": {
             "width": "1.25rem",

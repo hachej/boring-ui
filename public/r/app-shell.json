@@ -363,12 +363,9 @@
       ".app-shell [data-parent-active=\"true\"] > svg": {
         "color": "var(--sidebar-foreground)"
       },
-      ".app-shell [data-testid=\"tabbar\"]": {
-        "padding-top": "0.25rem",
-        "padding-bottom": "max(0.5rem, env(safe-area-inset-bottom))"
-      },
       ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"]": {
-        "color": "var(--muted-foreground)"
+        "color": "var(--muted-foreground)",
+        "padding-block": "0.375rem"
       },
       ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"] > svg": {
         "width": "1.25rem",
