@@ -38,6 +38,8 @@ export interface NavItem {
   readonly sidebarLabel?: string;
   /** Where this item sits against a screen's own sidebar content: `'before-sidebar'` puts it above that content, `'after-sidebar'` (the default) below. Items marked before come first everywhere (the tab bar and the phone sheet too); each side keeps the registered order. */
   readonly placement?: 'before-sidebar' | 'after-sidebar';
+  /** When `true` and this item is on show, a child item in its `sidebar` holds the active fill while this parent row takes a quieter active text/icon highlight so only one sidebar item looks selected. */
+  readonly hasActiveChild?: boolean;
   /** The composer on this screen: `false` hides it here (the launcher is suspended and the conversation read: the full-page support route), or a config object replaces the app's `composer` for this screen. Absent: the app's own. */
   readonly composer?: ComposerConfig | false;
 }
@@ -100,7 +102,7 @@ export function TabBar({ items, activeId, onChange, text }: { readonly items: re
   const inOverflow = overflow.find(item => item.id === activeId);
   /** « Plus » stands for the hidden items: it shows the dot of the first badged one other than the item on show (that one has its own tab face). */
   const hidden = overflow.find(item => item.id !== activeId && item.badge)?.badge;
-  const tab = (item: NavItem) => <Button key={item.id} variant={item.id === activeId ? 'secondary' : 'ghost'} role="tab" data-testid={`tab-${item.id}`} aria-selected={item.id === activeId} tabIndex={item.id === activeId ? 0 : -1}
+  const tab = (item: NavItem) => <Button key={item.id} variant="ghost" role="tab" data-testid={`tab-${item.id}`} data-tab-active={item.id === activeId ? 'true' : undefined} aria-selected={item.id === activeId} tabIndex={item.id === activeId ? 0 : -1}
     onClick={() => onChange(item.id)} className={TAB}>
     <item.icon />{item.label}{item.badge && <Dot badge={item.badge} className="absolute top-1 left-1/2 ml-2" />}
   </Button>;
@@ -110,7 +112,7 @@ export function TabBar({ items, activeId, onChange, text }: { readonly items: re
     className="relative z-(--z-app-shell-tabs) box-border flex min-h-(--app-shell-tabbar-min) shrink-0 bg-sidebar px-2 pb-(--app-shell-safe-bottom)">
     {tabs.map(tab)}
     {Plus && <>
-      <Button variant={inOverflow ? 'secondary' : 'ghost'} role="tab" data-testid="tab-plus" aria-selected={Boolean(inOverflow)} aria-haspopup="dialog" tabIndex={inOverflow ? 0 : -1} onClick={() => setPlusOpen(true)}
+      <Button variant="ghost" role="tab" data-testid="tab-plus" data-tab-active={inOverflow ? 'true' : undefined} aria-selected={Boolean(inOverflow)} aria-haspopup="dialog" tabIndex={inOverflow ? 0 : -1} onClick={() => setPlusOpen(true)}
         className={TAB}>
         <Plus />{text.more}{hidden && <Dot badge={hidden} className="absolute top-1 left-1/2 ml-2" />}
       </Button>
@@ -256,13 +258,17 @@ export function AppSidebar({ rail = 'icon', identity, title, items, activeId, on
   const own = items.find(item => item.id === activeId)?.sidebar?.({ collapsed: state === 'collapsed' && !isMobile && !pinned });
   const { before, after } = placeNav(items);
   const navGroup = (group: readonly NavItem[], className?: string, testId?: string) => group.length > 0 && <SidebarGroup className={className} data-testid={testId}><SidebarGroupContent><SidebarMenu>
-    {group.map(item => <SidebarMenuItem key={item.id}>
-      <SidebarMenuButton isActive={item.id === activeId} tooltip={item.label} data-testid={`nav-${item.id}`} className="pointer-coarse:min-h-[var(--control-min,2.75rem)] pointer-coarse:min-w-[var(--control-min,2.75rem)]" onClick={() => choose(item.id)}>
+    {group.map(item => {
+      const current = item.id === activeId;
+      const parentOnly = current && item.hasActiveChild === true;
+      return <SidebarMenuItem key={item.id}>
+      <SidebarMenuButton isActive={current && !parentOnly} data-parent-active={parentOnly ? 'true' : undefined} tooltip={item.label} data-testid={`nav-${item.id}`} className="pointer-coarse:min-h-[var(--control-min,2.75rem)] pointer-coarse:min-w-[var(--control-min,2.75rem)]" onClick={() => choose(item.id)}>
         <item.icon />
         <span>{item.label}</span>
         {item.badge && <Dot badge={item.badge} className="ml-auto group-data-[collapsible=icon]:hidden" />}
       </SidebarMenuButton>
-    </SidebarMenuItem>)}
+    </SidebarMenuItem>;
+    })}
   </SidebarMenu></SidebarGroupContent></SidebarGroup>;
   const layer = useAgentLayer();
   // One layer at a time on a phone (D-1903): the sheet closes when the assistant or the PM opens, or when another sheet (the account's) opens.
