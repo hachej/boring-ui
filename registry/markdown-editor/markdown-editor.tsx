@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuRadio
 import { ActionMenuContent, useMenuPortal } from '../button/actions';
 import { editorControls } from '../button/editor-controls';
 
-export type { MarkdownEditorProps } from '@hachej/boring-ui-kit/markdown-editor';
+export type { MarkdownEditorProps, MarkdownOutlineHeading } from '@hachej/boring-ui-kit/markdown-editor';
 
 /** Shared by the standalone editor and the viewer's existing overflow menu. */
 export function MarkdownMenuItems({ labels, mode, onModeChange, richDisabledReason, outline, testId = 'markdown' }: MarkdownEditorMenuProps) {

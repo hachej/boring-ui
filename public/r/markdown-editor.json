@@ -29,14 +29,14 @@
   "files": [
     {
       "path": "registry/markdown-editor/markdown-editor.tsx",
-      "content": "'use client';\n\nimport { useId } from 'react';\nimport type { ComponentPropsWithRef } from 'react';\nimport { TypeIcon, CodeXmlIcon, EllipsisIcon, ListIcon, PencilLineIcon } from '../_shared/icons';\nimport { MarkdownEditor as RuntimeMarkdownEditor } from '@hachej/boring-ui-kit/markdown-editor';\nimport type { MarkdownEditorMenuProps, MarkdownEditorProps } from '@hachej/boring-ui-kit/markdown-editor';\nimport { Button } from '@/components/ui/button';\nimport { Toggle } from '@/components/ui/toggle';\nimport { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuCheckboxItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';\nimport { ActionMenuContent, useMenuPortal } from '../button/actions';\nimport { editorControls } from '../button/editor-controls';\n\nexport type { MarkdownEditorProps } from '@hachej/boring-ui-kit/markdown-editor';\n\n/** Shared by the standalone editor and the viewer's existing overflow menu. */\nexport function MarkdownMenuItems({ labels, mode, onModeChange, richDisabledReason, outline, testId = 'markdown' }: MarkdownEditorMenuProps) {\n  const reasonId = useId();\n  const row = 'min-h-8 max-sm:min-h-12 pointer-coarse:min-h-12';\n  return <>\n    <DropdownMenuGroup><DropdownMenuRadioGroup aria-label={labels.editorMode} value={mode} onValueChange={value => { if (value === 'rich' || value === 'source') onModeChange(value); }}>\n      <DropdownMenuRadioItem value=\"rich\" disabled={!!richDisabledReason} closeOnClick title={richDisabledReason ?? labels.formatted} aria-label={labels.formatted} aria-describedby={richDisabledReason ? reasonId : undefined} data-testid={`${testId}-mode-rich`} className={row}>\n        <PencilLineIcon aria-hidden=\"true\" /><span className=\"flex min-w-0 flex-col\"><span>{labels.formatted}</span>{richDisabledReason && <span id={reasonId} className=\"whitespace-normal\">{richDisabledReason}</span>}</span>\n      </DropdownMenuRadioItem>\n      <DropdownMenuRadioItem value=\"source\" closeOnClick aria-label={labels.markdown} data-testid={`${testId}-mode-source`} className={row}><CodeXmlIcon aria-hidden=\"true\" />{labels.markdown}</DropdownMenuRadioItem>\n    </DropdownMenuRadioGroup></DropdownMenuGroup>\n    {outline && <><DropdownMenuSeparator /><DropdownMenuGroup>\n      <DropdownMenuCheckboxItem checked={outline.shown} closeOnClick onCheckedChange={outline.onChange} data-testid={`${testId}-outline`} className={row}><ListIcon aria-hidden=\"true\" />{labels.showOutline}</DropdownMenuCheckboxItem>\n    </DropdownMenuGroup></>}\n  </>;\n}\n\nfunction MarkdownViewOptions(props: MarkdownEditorMenuProps) {\n  const { ref: portalRef, container: portalContainer } = useMenuPortal();\n  return <DropdownMenu>\n    <DropdownMenuTrigger render={<Button ref={portalRef} variant=\"ghost\" size=\"icon-sm\" aria-label={props.labels.moreActions} title={props.labels.moreActions}><EllipsisIcon data-icon=\"inline-start\" aria-hidden=\"true\" /></Button>} />\n    <ActionMenuContent label={props.labels.moreActions} testId=\"markdown-more\" items={[]} container={portalContainer}><MarkdownMenuItems {...props} /></ActionMenuContent>\n  </DropdownMenu>;\n}\n\n/** The host Toggle supplies the visible pressed state as well as toggle-button semantics. */\nexport function MarkdownFormattingControl({ 'aria-pressed': pressed, value, ...props }: ComponentPropsWithRef<'button'>) {\n  return <Toggle size=\"sm\" pressed={pressed === true || pressed === 'true'} value={value === undefined ? undefined : String(value)} {...props} className=\"max-sm:min-h-12! max-sm:min-w-12! pointer-coarse:min-h-12! pointer-coarse:min-w-12!\"><TypeIcon data-icon=\"inline-start\" aria-hidden=\"true\" /></Toggle>;\n}\n\nconst markdownControls = { ...editorControls, markdownMenu: MarkdownViewOptions, formattingControl: MarkdownFormattingControl };\n\nexport function MarkdownEditor({ className, ...props }: MarkdownEditorProps) {\n  return <RuntimeMarkdownEditor components={markdownControls} {...props} className={['boring-markdown-recipe', className].filter(Boolean).join(' ')} />;\n}\n",
+      "content": "'use client';\n\nimport { useId } from 'react';\nimport type { ComponentPropsWithRef } from 'react';\nimport { TypeIcon, CodeXmlIcon, EllipsisIcon, ListIcon, PencilLineIcon } from '../_shared/icons';\nimport { MarkdownEditor as RuntimeMarkdownEditor } from '@hachej/boring-ui-kit/markdown-editor';\nimport type { MarkdownEditorMenuProps, MarkdownEditorProps } from '@hachej/boring-ui-kit/markdown-editor';\nimport { Button } from '@/components/ui/button';\nimport { Toggle } from '@/components/ui/toggle';\nimport { DropdownMenu, DropdownMenuTrigger, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuCheckboxItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';\nimport { ActionMenuContent, useMenuPortal } from '../button/actions';\nimport { editorControls } from '../button/editor-controls';\n\nexport type { MarkdownEditorProps, MarkdownOutlineHeading } from '@hachej/boring-ui-kit/markdown-editor';\n\n/** Shared by the standalone editor and the viewer's existing overflow menu. */\nexport function MarkdownMenuItems({ labels, mode, onModeChange, richDisabledReason, outline, testId = 'markdown' }: MarkdownEditorMenuProps) {\n  const reasonId = useId();\n  const row = 'min-h-8 max-sm:min-h-12 pointer-coarse:min-h-12';\n  return <>\n    <DropdownMenuGroup><DropdownMenuRadioGroup aria-label={labels.editorMode} value={mode} onValueChange={value => { if (value === 'rich' || value === 'source') onModeChange(value); }}>\n      <DropdownMenuRadioItem value=\"rich\" disabled={!!richDisabledReason} closeOnClick title={richDisabledReason ?? labels.formatted} aria-label={labels.formatted} aria-describedby={richDisabledReason ? reasonId : undefined} data-testid={`${testId}-mode-rich`} className={row}>\n        <PencilLineIcon aria-hidden=\"true\" /><span className=\"flex min-w-0 flex-col\"><span>{labels.formatted}</span>{richDisabledReason && <span id={reasonId} className=\"whitespace-normal\">{richDisabledReason}</span>}</span>\n      </DropdownMenuRadioItem>\n      <DropdownMenuRadioItem value=\"source\" closeOnClick aria-label={labels.markdown} data-testid={`${testId}-mode-source`} className={row}><CodeXmlIcon aria-hidden=\"true\" />{labels.markdown}</DropdownMenuRadioItem>\n    </DropdownMenuRadioGroup></DropdownMenuGroup>\n    {outline && <><DropdownMenuSeparator /><DropdownMenuGroup>\n      <DropdownMenuCheckboxItem checked={outline.shown} closeOnClick onCheckedChange={outline.onChange} data-testid={`${testId}-outline`} className={row}><ListIcon aria-hidden=\"true\" />{labels.showOutline}</DropdownMenuCheckboxItem>\n    </DropdownMenuGroup></>}\n  </>;\n}\n\nfunction MarkdownViewOptions(props: MarkdownEditorMenuProps) {\n  const { ref: portalRef, container: portalContainer } = useMenuPortal();\n  return <DropdownMenu>\n    <DropdownMenuTrigger render={<Button ref={portalRef} variant=\"ghost\" size=\"icon-sm\" aria-label={props.labels.moreActions} title={props.labels.moreActions}><EllipsisIcon data-icon=\"inline-start\" aria-hidden=\"true\" /></Button>} />\n    <ActionMenuContent label={props.labels.moreActions} testId=\"markdown-more\" items={[]} container={portalContainer}><MarkdownMenuItems {...props} /></ActionMenuContent>\n  </DropdownMenu>;\n}\n\n/** The host Toggle supplies the visible pressed state as well as toggle-button semantics. */\nexport function MarkdownFormattingControl({ 'aria-pressed': pressed, value, ...props }: ComponentPropsWithRef<'button'>) {\n  return <Toggle size=\"sm\" pressed={pressed === true || pressed === 'true'} value={value === undefined ? undefined : String(value)} {...props} className=\"max-sm:min-h-12! max-sm:min-w-12! pointer-coarse:min-h-12! pointer-coarse:min-w-12!\"><TypeIcon data-icon=\"inline-start\" aria-hidden=\"true\" /></Toggle>;\n}\n\nconst markdownControls = { ...editorControls, markdownMenu: MarkdownViewOptions, formattingControl: MarkdownFormattingControl };\n\nexport function MarkdownEditor({ className, ...props }: MarkdownEditorProps) {\n  return <RuntimeMarkdownEditor components={markdownControls} {...props} className={['boring-markdown-recipe', className].filter(Boolean).join(' ')} />;\n}\n",
       "type": "registry:component",
       "target": "components/markdown-editor/markdown-editor.tsx"
     }
   ],
   "css": {
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"]": {
-      "padding": "1rem",
+      "padding": "var(--markdown-padding, 1rem)",
       "display": "grid",
       "gap": "1rem",
       "min-width": "0"
@@ -77,32 +77,91 @@
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content": {
       "min-height": "12rem",
-      "max-width": "75ch",
+      "max-width": "var(--markdown-max-width, 75ch)",
       "width": "100%",
       "margin-inline": "auto",
-      "font-size": "var(--text-xs)",
+      "font-size": "var(--markdown-body, var(--text-xs))",
       "line-height": "var(--leading-relaxed)",
       "overflow-wrap": "anywhere"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content > :first-child": {
+      "margin-top": "0"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .is-editor-empty:first-child::before": {
+      "content": "attr(data-placeholder)",
+      "color": "var(--muted-foreground)",
+      "float": "left",
+      "height": "0",
+      "pointer-events": "none"
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content p": {
       "margin": "0.75rem 0"
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h1": {
-      "font-size": "var(--text-sm)",
+      "font-size": "var(--markdown-h1, var(--text-sm))",
       "line-height": "var(--leading-tight)",
+      "letter-spacing": "var(--tracking-tight)",
       "margin": "1.25rem 0 0.75rem",
       "font-weight": "var(--font-weight-semibold)"
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h2": {
-      "font-size": "var(--text-sm)",
+      "font-size": "var(--markdown-h2, var(--text-sm))",
       "line-height": "var(--leading-tight)",
-      "margin": "1.25rem 0 0.75rem",
+      "letter-spacing": "var(--tracking-tight)",
+      "margin": "1.5rem 0 0.65rem",
       "font-weight": "var(--font-weight-semibold)"
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h3": {
-      "font-size": "var(--text-sm)",
-      "margin": "1rem 0 0.5rem",
+      "font-size": "var(--markdown-h3, var(--text-sm))",
+      "margin": "1.15rem 0 0.45rem",
       "font-weight": "var(--font-weight-semibold)"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content li > p": {
+      "margin": "0.2rem 0"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ul, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ol": {
+      "margin": "0.5rem 0 0.9rem"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .tableWrapper": {
+      "max-width": "100%",
+      "margin": "1rem 0 1.25rem",
+      "overflow-x": "auto",
+      "border": "var(--default-border-width) solid var(--border)",
+      "border-radius": "var(--radius-md)"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content table": {
+      "width": "100%",
+      "border-collapse": "collapse",
+      "border-spacing": "0",
+      "font-size": "var(--text-xs)",
+      "line-height": "var(--leading-normal)"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td": {
+      "padding": "0.55rem 0.8rem",
+      "vertical-align": "top",
+      "text-align": "start",
+      "overflow-wrap": "anywhere"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th:first-child, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td:first-child": {
+      "white-space": "nowrap",
+      "width": "1%",
+      "padding-inline-end": "1.25rem",
+      "font-variant-numeric": "tabular-nums"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th": {
+      "background": "var(--muted)",
+      "color": "var(--muted-foreground)",
+      "font-weight": "var(--font-weight-semibold)",
+      "border-bottom": "var(--default-border-width) solid var(--border)"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content tbody tr + tr > td": {
+      "border-top": "var(--default-border-width) solid var(--border)"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th > p, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td > p": {
+      "margin": "0"
+    },
+    ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .selectedCell": {
+      "background": "var(--accent)"
     },
     ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ul": {
       "list-style": "disc",

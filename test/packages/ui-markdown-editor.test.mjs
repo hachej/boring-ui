@@ -911,4 +911,34 @@ test('React/Tiptap Markdown editor public output (DOM environment, not browser q
     assert.equal(marked.defaults, defaults);
     assert.equal(marked.lexer('<strong>host parser</strong>')[0].tokens[0].type, 'html');
   });
+
+  await t.test('onHeadingsChange reports headings and controlled outlineOpen toggles the outline without a header', async t => {
+    const snapshots = [];
+    const md = '# Overview\n\nIntro.\n\n## Milestones\n\n### Phase one\n';
+    const f = await fixture(t, md, {
+      props: {
+        header: false,
+        showOutline: true,
+        outlineOpen: false,
+        onHeadingsChange: next => { snapshots.push(next.map(h => `${h.level}:${h.text}`)); },
+      },
+    });
+    assert.equal(f.container.querySelector('nav[aria-label="Document outline"]'), null);
+    assert.ok(snapshots.some(list => list.join('|') === '1:Overview|2:Milestones|3:Phase one'));
+    await act(async () => {
+      f.root.render(createElement(MarkdownEditor, {
+        controller: f.controller,
+        title: 'Notes',
+        autosave: false,
+        header: false,
+        showOutline: true,
+        outlineOpen: true,
+        onHeadingsChange: next => { snapshots.push(next.map(h => `${h.level}:${h.text}`)); },
+      }));
+    });
+    const outline = f.container.querySelector('nav[aria-label="Document outline"]');
+    assert.ok(outline, 'controlled outlineOpen opens the outline');
+    assert.match(outline.textContent, /Milestones/);
+    assert.match(outline.textContent, /Phase one/);
+  });
 });

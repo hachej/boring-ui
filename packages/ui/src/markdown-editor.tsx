@@ -36,6 +36,13 @@ export type { MarkdownEditorLabels, MarkdownEditorLabelOverrides } from './markd
 export type { TextDraftLabels } from './text-draft-labels.js';
 export type { MarkdownMountedTools, MarkdownMountedSubject, MarkdownMountedSelection, MarkdownMountedInspection } from './markdown-mounted.js';
 
+export interface MarkdownOutlineHeading {
+  readonly index: number;
+  readonly position: number;
+  readonly level: number;
+  readonly text: string;
+}
+
 export interface MarkdownEditorProps {
   readonly highlights?: readonly MarkdownDecoration[];
   readonly onQuoteSelection?: (capture: MarkdownQuoteCapture) => void;
@@ -52,6 +59,11 @@ export interface MarkdownEditorProps {
   readonly header?: boolean;
   /** Offer local heading navigation in the view menu. Defaults to the built-in header's visibility; initially hidden. */
   readonly showOutline?: boolean;
+  /** Controlled outline visibility, allowing host headers or sidebars to toggle the built-in outline when `header={false}`. */
+  readonly outlineOpen?: boolean;
+  readonly onOutlineOpenChange?: (open: boolean) => void;
+  /** Reports the current rich document's heading list so a host sidebar can render its own outline and jump via `onMountedTools().revealHeading`. */
+  readonly onHeadingsChange?: (headings: readonly MarkdownOutlineHeading[]) => void;
   /** Controlled mode. The editor still falls back to `source` for a document that rich editing cannot keep exactly. */
   readonly mode?: 'rich' | 'source';
   readonly onModeChange?: (mode: 'rich' | 'source') => void;
@@ -139,7 +151,7 @@ function NativeMarkdownViewOptions({ labels, mode, onModeChange, richDisabledRea
   </details>;
 }
 
-function MarkdownEditorSession({ highlights, onQuoteSelection, onHighlightActivate, components, controller, title: titleProp, initialMode = 'rich', placeholder: placeholderProp, className, onMountedTools, header = true, showOutline = header, mode: controlledMode, onModeChange, onRichSafety, resolveImage, formattingToolbar = 'selection', locale = 'en', labels: labelOverrides, autosave = true, onAutosaveChange, onSaveResult, crossTabRefresh = true, richSizeLimit = MARKDOWN_RICH_SIZE_LIMIT, activeController: active }: MarkdownEditorProps & { readonly activeController: { readonly current: MarkdownController } }) {
+function MarkdownEditorSession({ highlights, onQuoteSelection, onHighlightActivate, components, controller, title: titleProp, initialMode = 'rich', placeholder: placeholderProp, className, onMountedTools, header = true, showOutline = header, outlineOpen, onOutlineOpenChange, onHeadingsChange, mode: controlledMode, onModeChange, onRichSafety, resolveImage, formattingToolbar = 'selection', locale = 'en', labels: labelOverrides, autosave = true, onAutosaveChange, onSaveResult, crossTabRefresh = true, richSizeLimit = MARKDOWN_RICH_SIZE_LIMIT, activeController: active }: MarkdownEditorProps & { readonly activeController: { readonly current: MarkdownController } }) {
   const text = useMemo(() => resolveMarkdownEditorLabels(locale, labelOverrides), [locale, labelOverrides]);
   const title = titleProp ?? text.defaultTitle;
   const placeholder = placeholderProp ?? text.defaultPlaceholder;
@@ -151,7 +163,12 @@ function MarkdownEditorSession({ highlights, onQuoteSelection, onHighlightActiva
   const ViewOptions = components?.markdownMenu;
   const [toolbar, setToolbar] = useState(formattingToolbar);
   useLayoutEffect(() => setToolbar(formattingToolbar), [formattingToolbar]);
-  const [outlineShown, setOutlineShown] = useState(false);
+  const [ownOutlineShown, setOwnOutlineShown] = useState(false);
+  const outlineShown = outlineOpen ?? ownOutlineShown;
+  const setOutlineShown = (next: boolean) => {
+    if (outlineOpen === undefined) setOwnOutlineShown(next);
+    onOutlineOpenChange?.(next);
+  };
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, desktopSnapshot);
   const showPinned = toolbar === 'pinned' && !phone;
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
@@ -259,12 +276,18 @@ function MarkdownEditorSession({ highlights, onQuoteSelection, onHighlightActiva
 
   const outline = useEditorState({ editor, selector: ({ editor: current }) => {
     if (!current) return null;
-    const headings: { position: number; level: number; text: string }[] = [];
+    const headings: MarkdownOutlineHeading[] = [];
     current.state.doc.descendants((node, position) => {
-      if (node.type.name === 'heading') headings.push({ position, level: Number(node.attrs['level']), text: node.textContent });
+      if (node.type.name === 'heading') {
+        headings.push({ index: headings.length, position, level: Number(node.attrs['level']), text: node.textContent });
+      }
     });
     return { document: current.state.doc, headings };
   }, equalityFn: (left, right) => left?.document === right?.document });
+  useEffect(() => {
+    if (!onHeadingsChange) return;
+    onHeadingsChange(mode === 'rich' && outline ? outline.headings : []);
+  }, [mode, onHeadingsChange, outline]);
   const switchMode = (next: 'rich' | 'source') => {
     if (next === mode || next === 'rich' && !richOffered) return;
     interaction.current = false;

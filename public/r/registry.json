@@ -413,7 +413,7 @@
       ],
       "css": {
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"]": {
-          "padding": "1rem",
+          "padding": "var(--markdown-padding, 1rem)",
           "display": "grid",
           "gap": "1rem",
           "min-width": "0"
@@ -454,32 +454,91 @@
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content": {
           "min-height": "12rem",
-          "max-width": "75ch",
+          "max-width": "var(--markdown-max-width, 75ch)",
           "width": "100%",
           "margin-inline": "auto",
-          "font-size": "var(--text-xs)",
+          "font-size": "var(--markdown-body, var(--text-xs))",
           "line-height": "var(--leading-relaxed)",
           "overflow-wrap": "anywhere"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content > :first-child": {
+          "margin-top": "0"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .is-editor-empty:first-child::before": {
+          "content": "attr(data-placeholder)",
+          "color": "var(--muted-foreground)",
+          "float": "left",
+          "height": "0",
+          "pointer-events": "none"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content p": {
           "margin": "0.75rem 0"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h1": {
-          "font-size": "var(--text-sm)",
+          "font-size": "var(--markdown-h1, var(--text-sm))",
           "line-height": "var(--leading-tight)",
+          "letter-spacing": "var(--tracking-tight)",
           "margin": "1.25rem 0 0.75rem",
           "font-weight": "var(--font-weight-semibold)"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h2": {
-          "font-size": "var(--text-sm)",
+          "font-size": "var(--markdown-h2, var(--text-sm))",
           "line-height": "var(--leading-tight)",
-          "margin": "1.25rem 0 0.75rem",
+          "letter-spacing": "var(--tracking-tight)",
+          "margin": "1.5rem 0 0.65rem",
           "font-weight": "var(--font-weight-semibold)"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content h3": {
-          "font-size": "var(--text-sm)",
-          "margin": "1rem 0 0.5rem",
+          "font-size": "var(--markdown-h3, var(--text-sm))",
+          "margin": "1.15rem 0 0.45rem",
           "font-weight": "var(--font-weight-semibold)"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content li > p": {
+          "margin": "0.2rem 0"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ul, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ol": {
+          "margin": "0.5rem 0 0.9rem"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .tableWrapper": {
+          "max-width": "100%",
+          "margin": "1rem 0 1.25rem",
+          "overflow-x": "auto",
+          "border": "var(--default-border-width) solid var(--border)",
+          "border-radius": "var(--radius-md)"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content table": {
+          "width": "100%",
+          "border-collapse": "collapse",
+          "border-spacing": "0",
+          "font-size": "var(--text-xs)",
+          "line-height": "var(--leading-normal)"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td": {
+          "padding": "0.55rem 0.8rem",
+          "vertical-align": "top",
+          "text-align": "start",
+          "overflow-wrap": "anywhere"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th:first-child, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td:first-child": {
+          "white-space": "nowrap",
+          "width": "1%",
+          "padding-inline-end": "1.25rem",
+          "font-variant-numeric": "tabular-nums"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th": {
+          "background": "var(--muted)",
+          "color": "var(--muted-foreground)",
+          "font-weight": "var(--font-weight-semibold)",
+          "border-bottom": "var(--default-border-width) solid var(--border)"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content tbody tr + tr > td": {
+          "border-top": "var(--default-border-width) solid var(--border)"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content th > p, .boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content td > p": {
+          "margin": "0"
+        },
+        ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content .selectedCell": {
+          "background": "var(--accent)"
         },
         ".boring-markdown-recipe[data-boring=\"markdown-editor\"] .boring-markdown-content ul": {
           "list-style": "disc",
@@ -2422,6 +2481,25 @@
           }
         },
         "@layer utilities": {
+          ".app-shell [data-parent-active=\"true\"]": {
+            "font-weight": "var(--font-weight-medium)",
+            "color": "var(--sidebar-foreground)"
+          },
+          ".app-shell [data-parent-active=\"true\"] > svg": {
+            "color": "var(--sidebar-foreground)"
+          },
+          ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"]": {
+            "color": "var(--muted-foreground)",
+            "padding-block": "0.375rem"
+          },
+          ".app-shell [data-testid=\"tabbar\"] [role=\"tab\"] > svg": {
+            "width": "1.25rem",
+            "height": "1.25rem"
+          },
+          ".app-shell [data-testid=\"tabbar\"] [data-tab-active=\"true\"]": {
+            "color": "var(--primary)",
+            "font-weight": "var(--font-weight-semibold)"
+          },
           ".app-shell [data-bar-tray]": {
             "--app-shell-bar-tray-size": "var(--app-shell-bar-tray-open)"
           },
