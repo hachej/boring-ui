@@ -71,6 +71,11 @@ test('an assistant registers itself, signs the person in with PKCE, and its toke
   const person = await app.mcpPerson(new Request(`${APP}/mcp`, { headers: { authorization: `Bearer ${token}` } }));
   assert.equal(person?.email, 'ada@app.test');
   assert.equal(person?.role, 'owner');
+
+  // Each check reads the signing keys, and no read counts against the rate limit: a token still opens /mcp past the 100 a window allows.
+  const asked = () => app.mcpPerson(new Request(`${APP}/mcp`, { headers: { authorization: `Bearer ${token}` } }));
+  for (let i = 0; i < 110; i++) await asked();
+  assert.equal((await asked())?.email, 'ada@app.test');
 });
 
 test('the Studio bridge: a Studio owner proven through Studio owns the app; the same e-mail signed up directly never does; a removal ends it', async () => {

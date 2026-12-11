@@ -47,8 +47,9 @@ export function signIn(options: SignInOptions) {
 
   /** The person a bearer token of this app's own OAuth provider (issued for `<origin>/mcp`) stands for. */
   const appTokenPerson = async (token: string): Promise<Person | undefined> => {
-    // The signing keys come from Better Auth directly: a Worker cannot fetch its own address.
-    const jwks = await (await auth.handler(new Request(`${origin}/api/auth/jwks`))).json() as { keys: never[] };
+    // The signing keys come from Better Auth's own call, not its route: a Worker cannot fetch its own address, and the route counts every read
+    // against the rate limit, whose one shared bucket for requests with no client address these reads fill, and then no token passes at all.
+    const jwks = await api['getJwks']!({}) as { keys: never[] };
     const claims = await jwtVerify(token, createLocalJWKSet(jwks as never), { issuer: `${origin}/api/auth`, audience: `${origin}/mcp` })
       .then((r) => r.payload, () => undefined);
     return claims?.sub ? withRole(await (await db()).findOne<User>({ model: 'user', where: [{ field: 'id', value: claims.sub }] })) : undefined;
